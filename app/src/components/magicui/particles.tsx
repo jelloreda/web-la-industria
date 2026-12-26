@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { sinMovimiento } from '@/lib/motion'
 
 interface Particle {
   x: number; y: number; vx: number; vy: number
@@ -48,6 +49,7 @@ export function Particles({ className, quantity = 60, color = '#7F7F7D' }: Parti
     }
 
     const rgb = hexToRgb(color)
+    const quieto = sinMovimiento()
 
     function draw() {
       ctx!.clearRect(0, 0, canvas!.width, canvas!.height)
@@ -62,13 +64,14 @@ export function Particles({ className, quantity = 60, color = '#7F7F7D' }: Parti
         ctx!.fillStyle = `rgba(${rgb},${p.opacity})`
         ctx!.fill()
       }
-      raf = requestAnimationFrame(draw)
+      if (!quieto) raf = requestAnimationFrame(draw)
     }
 
     resize()
     draw()
 
-    const ro = new ResizeObserver(resize)
+    // Cambiar el tamaño borra el lienzo: en modo quieto hay que volver a pintar.
+    const ro = new ResizeObserver(() => { resize(); if (quieto) draw() })
     ro.observe(canvas)
 
     return () => { cancelAnimationFrame(raf); ro.disconnect() }

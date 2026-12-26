@@ -5,10 +5,6 @@ export type { SedeId }
 export const INSTAGRAM   = '@laindustria.barber'
 export const IG_URL      = 'https://www.instagram.com/laindustria.barber'
 
-// Campaña "dos sedes" en el hero. Desactivada a finales de octubre 2026
-// (hero original). Poner a true para volver a mostrarla.
-export const CAMPAIGN_ACTIVE = false
-
 // Reserva dentro de la web ('integrada') o enlaces a Yeasy como antes ('yeasy').
 // Si algo falla en producción, poner 'yeasy' y desplegar: vuelve el comportamiento anterior.
 export const BOOKING_MODE: 'integrada' | 'yeasy' = 'integrada'
@@ -22,7 +18,6 @@ const HOURS = [
 export interface Location {
   id: SedeId
   name: string
-  isNew?: boolean
   address: string
   shortAddress: string
   bookingUrl: string
@@ -51,7 +46,6 @@ export const LOCATIONS: Location[] = [
   {
     id: 'arguelles',
     name: 'Argüelles',
-    isNew: true,
     address: 'Calle de Altamirano 3, Madrid',
     shortAddress: 'Calle de Altamirano 3',
     bookingUrl: 'https://cut.yeasyapp.com/bVr605',

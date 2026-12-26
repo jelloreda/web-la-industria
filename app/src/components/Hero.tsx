@@ -1,13 +1,11 @@
-import { ChevronDown, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { LogoMark } from './LogoMark'
 import { Particles } from './magicui/particles'
 import { Typewriter } from './magicui/typewriter'
 import { ShimmerButton } from './magicui/shimmer-button'
 import { Marquee } from './magicui/marquee'
 import { Card, CardContent } from './ui/card'
-import { CAMPAIGN_ACTIVE } from '@/lib/brand'
 import { useBooking } from './booking/BookingProvider'
-import { HeroCampaign } from './HeroCampaign'
 
 const reviews = [
   { name: 'Álvaro Fernández',      text: 'Primera vez que voy a la peluqueria y encantado con el resultado! Sanmil es un crack y todo un profesional, le dije que queria cambiar de look y me aconsejo un poco. Sin duda repetire!', stars: 5 },
@@ -30,21 +28,17 @@ function ReviewCard({ name, text, stars }: typeof reviews[0]) {
             <Star key={i} size={10} className="fill-cream text-cream" />
           ))}
         </div>
-        <p className="font-work-sans text-[11px] leading-relaxed text-gray-stone mb-3 line-clamp-2">
+        <p className="font-work-sans text-[11px] leading-relaxed text-arena mb-3 line-clamp-2">
           "{text}"
         </p>
         <p className="font-work-sans font-bold text-[9px] uppercase tracking-[0.2em] text-arena">{name}</p>
-        <p className="font-work-sans text-[8px] uppercase tracking-[0.2em] text-gray-stone/50 mt-0.5">Google</p>
+        <p className="font-work-sans text-[8px] uppercase tracking-[0.2em] text-arena mt-0.5">Google</p>
       </CardContent>
     </Card>
   )
 }
 
 export function Hero() {
-  return CAMPAIGN_ACTIVE ? <HeroCampaign /> : <HeroClassic />
-}
-
-function HeroClassic() {
   const { open } = useBooking()
 
   return (
@@ -65,11 +59,7 @@ function HeroClassic() {
 
       {/* Main content — vertically centered in available space */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 pt-20 pb-8 animate-fade-up">
-        <LogoMark iconSize={400} className="mb-6" />
-
-        <p className="font-work-sans font-light text-[10px] uppercase tracking-[0.6em] text-gray-stone mb-5">
-          Madrid · 2025
-        </p>
+        <LogoMark iconSize={400} className="mb-8" />
 
         <h1 className="font-coolvetica font-normal text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-cream leading-none mb-8 min-h-[1.2em]">
           <Typewriter
@@ -83,15 +73,15 @@ function HeroClassic() {
           <ShimmerButton onClick={() => open()}>Reservar cita</ShimmerButton>
           <a
             href="#reservas"
-            className="font-work-sans font-medium text-[10px] uppercase tracking-[0.35em] text-arena hover:text-cream transition-colors border-b border-arena/30 pb-0.5 hover:border-cream/50"
+            className="font-work-sans font-medium text-[10px] uppercase tracking-[0.35em] text-cream/75 hover:text-cream transition-colors border-b border-arena/30 pb-0.5 hover:border-cream/50"
           >
             Ver sedes
           </a>
         </div>
       </div>
 
-      {/* Reviews strip — anchored to bottom, above scroll indicator */}
-      <div className="relative z-10 w-full overflow-hidden pb-20">
+      {/* Reviews strip — anchored to bottom */}
+      <div className="relative z-10 w-full overflow-hidden pb-10">
         <div className="flex items-center gap-3 justify-center mb-4">
           <div className="flex gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -99,17 +89,11 @@ function HeroClassic() {
             ))}
           </div>
           <span className="font-coolvetica font-normal text-base text-cream">5.0</span>
-          <span className="font-work-sans text-[9px] uppercase tracking-[0.2em] text-gray-stone">en Google</span>
+          <span className="font-work-sans text-[9px] uppercase tracking-[0.2em] text-cream/75">en Google</span>
         </div>
         <Marquee duration={40}>
           {reviews.map(r => <ReviewCard key={r.name} {...r} />)}
         </Marquee>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-stone/60 animate-bounce">
-        <span className="font-work-sans text-[8px] uppercase tracking-[0.4em]">Scroll</span>
-        <ChevronDown size={14} />
       </div>
     </section>
   )

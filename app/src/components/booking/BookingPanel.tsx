@@ -13,7 +13,7 @@ import { StepServicio } from './StepServicio'
 const TITULOS = ['Elige tu sede', 'Elige servicio', 'Día y hora', 'Tus datos', 'Cita reservada']
 const PASOS = ['Servicio', 'Día y hora', 'Tus datos']
 
-const botonIcono = 'w-11 h-11 shrink-0 flex items-center justify-center border border-cream/10 text-arena hover:text-cream transition-colors'
+const botonIcono = 'w-11 h-11 shrink-0 flex items-center justify-center border border-cream/10 text-cream/75 hover:text-cream transition-colors'
 
 export function BookingPanel({ estado, dispatch }: { estado: EstadoReserva; dispatch: (a: Accion) => void }) {
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -44,7 +44,7 @@ export function BookingPanel({ estado, dispatch }: { estado: EstadoReserva; disp
               ) : (
                 <span aria-hidden className="w-11 h-11" />
               )}
-              <span className="grow text-center font-work-sans font-medium text-[9px] uppercase tracking-[0.4em] text-arena">
+              <span className="grow text-center font-work-sans font-medium text-[9px] uppercase tracking-[0.4em] text-cream/75">
                 {estado.paso === 0 || !sede ? 'Reservar cita' : `Reservar · ${sede.name}`}
               </span>
               <Dialog.Close aria-label="Cerrar" className={botonIcono}>
@@ -65,7 +65,7 @@ export function BookingPanel({ estado, dispatch }: { estado: EstadoReserva; disp
                     <span className={cn('block h-[3px]', i + 1 <= estado.paso ? 'bg-cream' : 'bg-[#4a4948]')} />
                     <span className={cn(
                       'font-work-sans text-[9px] uppercase tracking-[0.2em]',
-                      i + 1 === estado.paso ? 'font-bold text-cream' : 'text-arena',
+                      i + 1 === estado.paso ? 'font-bold text-cream' : 'text-cream/75',
                     )}>{p}</span>
                   </li>
                 ))}

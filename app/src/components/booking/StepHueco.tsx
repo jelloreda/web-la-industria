@@ -49,7 +49,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
               <span aria-hidden className="block w-[3px] self-stretch bg-cream" />
               <span className="flex flex-col gap-1">
                 <span className="font-work-sans font-bold text-[13px] text-cream">Esa hora ya no está disponible</span>
-                <span className="font-work-sans text-xs leading-relaxed text-arena">
+                <span className="font-work-sans text-xs leading-relaxed text-cream/75">
                   Alguien la ha reservado mientras completabas tus datos. Hemos actualizado los huecos: elige otra y la guardamos con tus datos.
                 </span>
               </span>
@@ -60,9 +60,9 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
             <span aria-hidden className="block w-[3px] self-stretch bg-cream" />
             <span className="grow min-w-0 flex flex-col gap-0.5">
               <span className="font-work-sans font-medium text-[13px] text-cream">{servicio.nombre}</span>
-              <span className="font-work-sans text-[11px] text-arena">{servicio.duracion} min · {euros(servicio.precio, servicio.desde)}</span>
+              <span className="font-work-sans text-[11px] text-cream/75">{servicio.duracion} min · {euros(servicio.precio, servicio.desde)}</span>
             </span>
-            <button type="button" onClick={() => dispatch({ tipo: 'irA', paso: 1 })} className="min-h-11 px-1 font-work-sans font-medium text-[10px] uppercase tracking-[0.3em] text-arena hover:text-cream underline underline-offset-4">
+            <button type="button" onClick={() => dispatch({ tipo: 'irA', paso: 1 })} className="min-h-11 px-1 font-work-sans font-medium text-[10px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream underline underline-offset-4">
               Cambiar
             </button>
           </div>
@@ -84,7 +84,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
                     className={cn(
                       'h-[60px] flex flex-col items-center justify-center gap-1.5 border transition-colors',
                       sel ? 'bg-cream border-cream text-carbon' : 'border-cream/10 text-cream hover:border-cream/40',
-                      p.domingo && 'opacity-50 text-gray-stone cursor-not-allowed hover:border-cream/10',
+                      p.domingo && 'opacity-50 text-arena cursor-not-allowed hover:border-cream/10',
                     )}
                   >
                     <span className="font-work-sans text-[9px] uppercase tracking-[0.15em]">{p.dow}</span>
@@ -93,7 +93,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
                 )
               })}
             </div>
-            <a href={sede.whatsappUrl} target="_blank" rel="noopener noreferrer" className="self-start min-h-8 flex items-center gap-2 font-work-sans text-[11px] text-arena">
+            <a href={sede.whatsappUrl} target="_blank" rel="noopener noreferrer" className="self-start min-h-8 flex items-center gap-2 font-work-sans text-[11px] text-cream/75">
               <MessageCircle size={14} strokeWidth={1.5} />
               <span>¿Más adelante? <span className="text-cream underline underline-offset-[3px]">Escríbenos por WhatsApp</span></span>
             </a>
@@ -112,7 +112,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
                     onClick={() => dispatch({ tipo: 'elegirBarbero', barbero: b.id, nombre: b.nombre })}
                     className={cn(
                       'shrink-0 w-[78px] flex flex-col items-center gap-2 px-1 py-2.5 border transition-colors',
-                      sel ? 'border-cream text-cream' : 'border-cream/10 text-arena hover:border-cream/40',
+                      sel ? 'border-cream text-cream' : 'border-cream/10 text-cream/75 hover:border-cream/40',
                     )}
                   >
                     <span className={cn(
@@ -132,7 +132,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
               })}
             </div>
             {!barberoDisponible && (
-              <p className="font-work-sans text-[11px] leading-relaxed text-arena">
+              <p className="font-work-sans text-[11px] leading-relaxed text-cream/75">
                 {estado.barberoNombre} no trabaja el {dia.diaSemana}. Te enseñamos los huecos de todo el equipo.
               </p>
             )}
@@ -151,7 +151,7 @@ export function StepHueco({ estado, dispatch }: { estado: EstadoReserva; dispatc
               <span className="font-coolvetica text-xl leading-tight uppercase text-cream">
                 {dia.domingo ? 'Los domingos cerramos' : 'No quedan huecos este día'}
               </span>
-              <span className="font-work-sans text-[13px] leading-relaxed text-arena">
+              <span className="font-work-sans text-[13px] leading-relaxed text-cream/75">
                 {dia.domingo
                   ? 'Elige otro día de la semana.'
                   : `No hay horas libres con ${efectivo === 'any' ? 'ningún barber' : nombreDe(efectivo)} el ${dia.largo}. Prueba otro día u otro barber.`}

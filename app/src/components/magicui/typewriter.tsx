@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { sinMovimiento } from '@/lib/motion'
 
 interface TypewriterProps {
   text: string
@@ -13,6 +14,11 @@ export function Typewriter({ text, speed = 55, delay = 800, className }: Typewri
   const [done, setDone]           = useState(false)
 
   useEffect(() => {
+    if (sinMovimiento()) {
+      setDisplayed(text)
+      setDone(true)
+      return
+    }
     let i = 0
     setDisplayed('')
     setDone(false)
@@ -35,7 +41,7 @@ export function Typewriter({ text, speed = 55, delay = 800, className }: Typewri
     <span className={className}>
       {displayed}
       {!done && (
-        <span className="animate-pulse ml-0.5 text-gray-stone">|</span>
+        <span className="animate-pulse ml-0.5 text-cream/75">|</span>
       )}
     </span>
   )
