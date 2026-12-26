@@ -12,7 +12,7 @@ export async function POST(request: Request): Promise<Response> {
     const ahora = new Date()
     const datos = validarPeticion(body, ahora)
     if (datos === 'trampa') return json({ cita: null }, 201)
-    const cita = await crearReserva(datos, ahora)
+    const cita = await crearReserva(datos)
     console.info('[reservas] cita creada', datos.sede.id, datos.fecha, datos.hora, `tel …${datos.telefono.slice(-3)}`)
     return json({ cita }, 201)
   } catch (e) {

@@ -1,58 +1,38 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { yeasy } from '../api/_lib/yeasy'
 import { sedePorId } from '../api/_lib/sedes'
-import { ErrorReserva } from '../api/_lib/errores'
 import { fetchFalso } from './helpers/fetch-falso'
 
 describe('yeasy', () => {
   beforeEach(() => {
-    vi.stubEnv('YEASY_API_TOKEN', 'token-de-prueba')
+    vi.stubEnv('YEASY_API_KEY', 'clave-de-prueba')
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('llama al proxy con el secreto, pide el token solo si auth es true y no lo manda él mismo', async () => {
-    const llamadas = fetchFalso({ 'GET /publico': () => ({ ok: 1 }), 'GET /privado': () => ({ ok: 2 }) })
-    await yeasy('/publico')
-    await yeasy('/privado', { auth: true })
-    expect(llamadas[0].headers['x-proxy-secret']).toBe('secreto-de-prueba')
-    expect(llamadas[0].headers.auth).toBe('false')
-    expect(llamadas[1].headers.auth).toBe('true')
-    // El token vive solo en el proxy (Origin, x-app-version y huella TLS también: ver api/yeasy_proxy.py).
-    expect(JSON.stringify(llamadas)).not.toContain('token-de-prueba')
+  it('manda la clave en X-Api-Key, la query y el body', async () => {
+    const llamadas = fetchFalso({ 'POST /x': (url, cuerpo) => ({ q: url.searchParams.get('a'), cuerpo }) })
+    await expect(yeasy('/x', { method: 'POST', body: { n: 1 }, query: { a: 'b' } })).resolves.toEqual({ q: 'b', cuerpo: { n: 1 } })
+    expect(llamadas[0].headers['X-Api-Key']).toBe('clave-de-prueba')
   })
 
-  it('añade la query y serializa el body', async () => {
-    const llamadas = fetchFalso({ 'POST /availability': (url, cuerpo) => ({ q: url.searchParams.get('a'), cuerpo }) })
-    const r = await yeasy<{ q: string; cuerpo: unknown }>('/availability', { method: 'POST', body: { x: 1 }, query: { a: 'b' } })
-    expect(r).toEqual({ q: 'b', cuerpo: { x: 1 } })
-    expect(llamadas[0].cuerpo).toEqual({ x: 1 })
-  })
-
-  it('convierte 401, 500 y fallos de red en AGENDA_NO_DISPONIBLE', async () => {
-    fetchFalso({ 'GET /caducado': () => new Response('', { status: 401 }), 'GET /roto': () => new Response('', { status: 500 }) })
-    await expect(yeasy('/caducado', { auth: true })).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
-    await expect(yeasy('/roto')).rejects.toBeInstanceOf(ErrorReserva)
+  it('409 → HUECO_OCUPADO; otros errores, red o cuerpo ilegible → AGENDA_NO_DISPONIBLE', async () => {
+    fetchFalso({
+      'GET /ocupado': () => new Response('', { status: 409 }),
+      'GET /sin-permiso': () => new Response('', { status: 401 }),
+      'GET /roto': () => new Response('<html>', { status: 200 }),
+    })
+    await expect(yeasy('/ocupado')).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO', status: 409 })
+    await expect(yeasy('/sin-permiso')).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
+    await expect(yeasy('/roto')).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('network') }))
     await expect(yeasy('/x')).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE' })
   })
 
-  it('sin secreto del proxy no llama a nada', async () => {
-    vi.stubEnv('YEASY_PROXY_SECRET', '')
+  it('sin clave no sale ninguna petición', async () => {
+    vi.stubEnv('YEASY_API_KEY', '')
     const llamadas = fetchFalso({})
     await expect(yeasy('/x')).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE' })
     expect(llamadas).toHaveLength(0)
-  })
-
-  it('sin token no llama a Yeasy', async () => {
-    vi.stubEnv('YEASY_API_TOKEN', '')
-    const llamadas = fetchFalso({})
-    await expect(yeasy('/x', { auth: true })).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE' })
-    expect(llamadas).toHaveLength(0)
-  })
-
-  it('convierte respuesta 200 con cuerpo inválido en AGENDA_NO_DISPONIBLE', async () => {
-    fetchFalso({ 'GET /malformado': () => new Response('<html>', { status: 200 }) })
-    await expect(yeasy('/malformado')).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
   })
 })
 

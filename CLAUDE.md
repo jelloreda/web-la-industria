@@ -42,17 +42,17 @@ vercel dev               # web + /api functions together on :3000 (Vite dev prox
 
 ### Booking API (`api/`, repo root)
 
-Vercel Functions, the only door to `api.yeasy.io`. `api/_lib/` is shared code (not routed).
+Vercel Functions on top of the **official Yeasy API** (`https://api.yeasy.io/ext/v1`, spec at `/ext/v1/openapi.json`, header `X-Api-Key`). `api/_lib/` is shared code (not routed).
 
 | Endpoint | Does |
 |---|---|
-| `GET /api/reservas/servicios?sede=` | Public services before the "Extras" separator, clean names (map in `_lib/servicios.ts`) |
-| `GET /api/reservas/huecos?sede=&servicio=&fecha=` | Slots for one day via `POST /availability` (never `/availability/v2`, which jumps to the next open day). Only barbers with slots that day, no admin staff |
-| `POST /api/reservas` | Validates, re-checks the slot, finds the customer by phone (digits only) or creates it, avoids duplicates, creates the booking |
+| `GET /api/reservas/servicios?sede=` | Services at least one non-admin barber performs, clean names (map in `_lib/servicios.ts`). Argüelles only shows the category "Servicios para chicos" plus the two facials (`_lib/sedes.ts`) |
+| `GET /api/reservas/huecos?sede=&servicio=&fecha=` | Free times of one day. Admin staff are removed |
+| `POST /api/reservas` | Validates and books with an `Idempotency-Key`. Yeasy creates or recognises the customer by mobile and sends the confirmation. `staffId` is always sent (otherwise Yeasy could assign an admin); on 409 the next free barber is tried |
 
-Env vars (Vercel, Preview + Production): `YEASY_API_TOKEN` (admin JWT, ~700 days — renewal steps in `contabilidad-la-industria/yeasy-mcp-server/README.md`). Customers are created with the sede's commerce uuid as creator (`createdBy`) and a random password nobody knows (Yeasy requires a non-empty one; customers use "olvidé mi contraseña" in the Yeasy app). `scripts/yeasy-sonda.mjs` re-checks the Yeasy contracts.
+Env var (Vercel, Preview + Production): `YEASY_API_KEY`, a key with only the `catalog:read`, `availability:read` and `bookings:write` scopes. Plan limits: 10 requests/s, 100,000/month.
 
-Since Oct 2026 Yeasy returns 403 (it looks like an expired token, but isn't) to requests without `Origin: https://app.yeasy.io` and filters by User-Agent with a rule that changes without notice. On 31 Oct 2026 it started filtering by **TLS fingerprint** (JA3): Node's `fetch` gets 403 even with the same headers a browser sends, while `curl_cffi` impersonating Chrome gets 200. So `api/_lib/yeasy.ts` no longer calls Yeasy: it POSTs `{method, path, query, body, auth}` to **`api/yeasy_proxy.py`** (Vercel Python function, `requirements.txt` pins `curl_cffi`), which adds `Origin`, `x-app-version` and the `YEASY_API_TOKEN` (the token never leaves that function) and answers `{status, body}`. Protection: `x-proxy-secret` header must equal env `YEASY_PROXY_SECRET` (fails closed if unset), only `GET/POST/DELETE` and plain paths (no scheme, `//`, `..`, query). Env vars (Production + Preview): `YEASY_API_TOKEN`, `YEASY_PROXY_SECRET`. The proxy URL is the production domain in production (`VERCEL_PROJECT_PRODUCTION_URL`, since `*.vercel.app` deployment URLs sit behind Deployment Protection) and `VERCEL_URL` in previews (with `VERCEL_AUTOMATION_BYPASS_SECRET` if enabled); `YEASY_PROXY_URL` overrides it. Tests: Vitest's `fetchFalso` plays the proxy; `python -m unittest discover -s tests-py` (needs `curl_cffi`) covers the Python side. If a generalized 403/503 appears again, don't assume the token expired: try `curl_cffi` with another `impersonate` profile / `pip install -U curl_cffi`, check the 403 body (`Forbidden` JSON from the app vs `Request blocked` from CloudFront) and see `contabilidad-la-industria/yeasy-mcp-server/CLAUDE.md` → "Yeasy filtra por TLS" (same fix in the MCP).
+The web used Yeasy's internal API until Dec 2026 (TLS fingerprint filtering, a Python `curl_cffi` proxy, an admin token). Don't go back to it. Design: `docs/superpowers/specs/2026-12-26-reserva-api-oficial-design.md`.
 
 ### Styling
 
@@ -100,7 +100,7 @@ The Vercel project root is the repo root, so Vercel reads the top-level `vercel.
 
 `.vercelignore` (repo root) keeps non-runtime files out of the deployment, because the output directory is the repo root and anything deployed would be served as a static file: `docs/`, `scripts/`, `tests/`, `tests-unit/`, `.superpowers/`, `screenshots/`, `playwright-report/`, `test-results/`, `.claude/`, `*.md`, `playwright.config.ts`, `vitest.config.mts`. `app/`, `api/`, `package.json`, `package-lock.json`, `tsconfig.json` and `vercel.json` must stay (the build and functions need them). `vercel.json` pins functions to `regions: ["cdg1"]` (near Yeasy/Madrid).
 
-Rollback of the in-site booking: `BOOKING_MODE = 'yeasy'` in `app/src/lib/brand.ts` only changes the UI (links back to Yeasy). A full rollback also means removing `YEASY_API_TOKEN` in Vercel so `/api/reservas` answers 503.
+Rollback of the in-site booking: `BOOKING_MODE = 'yeasy'` in `app/src/lib/brand.ts` only changes the UI (links back to Yeasy). A full rollback also means removing `YEASY_API_KEY` in Vercel so `/api/reservas` answers 503.
 
 ### Design spec
 
