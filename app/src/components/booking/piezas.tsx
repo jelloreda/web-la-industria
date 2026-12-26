@@ -9,13 +9,13 @@ export function Cuerpo({ children }: { children: ReactNode }) {
 }
 
 export function Etiqueta({ children }: { children: ReactNode }) {
-  return <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.4em] text-arena">{children}</span>
+  return <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.4em] text-cream/75">{children}</span>
 }
 
 export function Pie({ nota, children }: { nota?: string; children: ReactNode }) {
   return (
     <div className="shrink-0 flex flex-col gap-2.5 px-5 pt-3.5 pb-6 border-t border-[#4a4948] bg-carbon">
-      {nota && <p className="text-center font-work-sans text-xs text-arena">{nota}</p>}
+      {nota && <p className="text-center font-work-sans text-xs text-cream/75">{nota}</p>}
       {children}
     </div>
   )
@@ -65,7 +65,7 @@ export function Resumen({ filas, children }: { filas: Array<[string, string]>; c
       <dl>
         {filas.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-4 py-3 border-b border-[#4a4948] last:border-b-0">
-            <dt className="pt-0.5 font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-arena">{k}</dt>
+            <dt className="pt-0.5 font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-cream/75">{k}</dt>
             <dd className="font-work-sans text-[13px] text-right text-cream">{v}</dd>
           </div>
         ))}

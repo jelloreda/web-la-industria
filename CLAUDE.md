@@ -35,10 +35,9 @@ vercel dev               # web + /api functions together on :3000 (Vite dev prox
 ### Source layout (`app/src/`)
 
 - `App.tsx` — Composes Nav → Hero → Team → Booking → Contact inside `BookingProvider`. There is no Services section: services and prices live inside the booking flow.
-- `components/` — One file per section, plus `magicui/` (Particles, Typewriter, ShimmerButton, BorderBeam, Marquee) and `ui/` (shadcn Card, Button, Badge, Sheet)
-- `lib/brand.ts` — Single source of truth for brand data. `LOCATIONS` holds both sedes (Guzmán el Bueno, Argüelles), each with its own Yeasy booking URL, address, phone/WhatsApp, hours, map links and barbers. `CAMPAIGN_ACTIVE` toggles the temporary "dos sedes" hero campaign (planned until end of October 2026).
+- `components/` — One file per section, plus `magicui/` (Particles, Typewriter, ShimmerButton, BorderBeam, Marquee) and `ui/` (shadcn Card, Button, Sheet)
+- `lib/brand.ts` — Single source of truth for brand data. `LOCATIONS` holds both sedes (Guzmán el Bueno, Argüelles), each with its own Yeasy booking URL, address, phone/WhatsApp, hours, map links and barbers.
 - `components/booking/` — In-site booking flow (Radix Dialog panel: sede → servicio → día/barber/hora → datos → confirmación). Any "Reservar" CTA calls `useBooking().open(sedeId?)`. State in `estado.ts` (reducer); API calls in `lib/booking-api.ts`. `BOOKING_MODE` in `lib/brand.ts` switches back to plain Yeasy links (`'yeasy'`) as a kill switch.
-- `components/HeroCampaign.tsx` — Campaign hero shown instead of the classic hero while `CAMPAIGN_ACTIVE` is true; the Nav also shows a cream announcement bar then.
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge)
 
 ### Booking API (`api/`, repo root)

@@ -13,7 +13,7 @@ function BarberCard({ name, index }: { name: string; index: number }) {
     >
       {/* Avatar placeholder */}
       <div className="h-40 sm:h-56 bg-carbon flex items-center justify-center relative overflow-hidden">
-        <span className="font-coolvetica font-normal text-6xl text-gray-stone/30 select-none">{name[0]}</span>
+        <span aria-hidden className="font-coolvetica font-normal text-6xl text-gray-stone/30 select-none">{name[0]}</span>
         <div className="absolute inset-0 bg-gradient-to-t from-dark2/60 to-transparent" />
       </div>
 
@@ -34,7 +34,7 @@ export function Team() {
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center gap-3 mb-3">
           <span className="block w-0.5 h-4 bg-gray-stone" />
-          <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.45em] text-gray-stone">
+          <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.45em] text-arena">
             El Equipo
           </span>
         </div>
@@ -45,12 +45,7 @@ export function Team() {
         <div className="flex flex-col gap-14">
           {LOCATIONS.map(l => (
             <div key={l.id}>
-              <div className="flex items-center gap-3 mb-6">
-                <h3 className="font-coolvetica font-normal text-xl uppercase text-cream">{l.name}</h3>
-                {l.isNew && (
-                  <span className="px-2 py-1 bg-cream text-carbon font-work-sans font-bold text-[8px] uppercase tracking-[0.3em]">Nueva</span>
-                )}
-              </div>
+              <h3 className="font-coolvetica font-normal text-xl uppercase text-cream mb-6">{l.name}</h3>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {l.barbers.map((name, i) => <BarberCard key={name} name={name} index={i} />)}
               </div>

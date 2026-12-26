@@ -17,7 +17,7 @@ export function Marquee({
   return (
     <div
       className={cn(
-        'overflow-hidden',
+        'overflow-hidden motion-reduce:overflow-x-auto',
         '[mask-image:linear-gradient(to_right,transparent,white_8%,white_92%,transparent)]',
         className,
       )}
@@ -30,7 +30,8 @@ export function Marquee({
         style={{ animation: `marquee ${duration}s linear infinite` }}
       >
         {children}
-        {children}
+        {/* Copia para el bucle; sin movimiento sobra */}
+        <div aria-hidden className="contents motion-reduce:hidden">{children}</div>
       </div>
     </div>
   )
