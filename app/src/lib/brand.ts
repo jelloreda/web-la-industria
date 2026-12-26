@@ -54,6 +54,6 @@ export const LOCATIONS: Location[] = [
     phone: '+34 627 015 904',
     whatsappUrl: 'https://wa.me/34627015904',
     hours: HOURS,
-    barbers: ['Luz', 'David', 'Cristian'],
+    barbers: ['Luz', 'David', 'Cristian', 'Sanmil'],
   },
 ]

@@ -24,6 +24,14 @@ describe('GET /api/reservas/equipo', () => {
     expect(llamadas.map(l => l.ruta)).toEqual([`/locations/${GUZMAN.commerceUuid}/staff`])
   })
 
+  it('Argüelles enseña a Sanmil aunque sea administrador, pero a ningún otro', async () => {
+    clave()
+    const otro = { id: 'x', name: 'Jefa', position: 'Administrador', imageUrl: null, serviceIds: [] }
+    fetchFalso({ 'GET /locations/.+/staff': () => [...PERSONAL_Y, otro] })
+    const { equipo } = await (await pedir('arguelles')).json()
+    expect(equipo.map((p: { nombre: string }) => p.nombre)).toEqual(['Wuilliams', 'Carlos', 'Sanmil'])
+  })
+
   it('sede desconocida → 422 sin llamar a Yeasy', async () => {
     const llamadas = fetchFalso({})
     const r = await pedir('madrid')

@@ -10,7 +10,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const personal = await yeasy<YPersona[]>(`/locations/${sede.commerceUuid}/staff`)
     const equipo = personal
-      .filter(esPersonalReservable)
+      .filter(p => esPersonalReservable(p) || sede.adminsVisibles?.includes(p.name.trim().split(' ')[0]))
       .map(p => ({ id: p.id, nombre: p.name.trim(), foto: fotoCloudinary(p.imageUrl, 480) }))
     return json({ equipo }, 200, 'public, s-maxage=300, stale-while-revalidate=600')
   } catch (e) {

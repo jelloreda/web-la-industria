@@ -47,7 +47,7 @@ Vercel Functions on top of the **official Yeasy API** (`https://api.yeasy.io/ext
 | Endpoint | Does |
 |---|---|
 | `GET /api/reservas/servicios?sede=` | Services at least one non-admin barber performs, clean names (map in `_lib/servicios.ts`). Argüelles only shows the category "Servicios para chicos" plus the two facials (`_lib/sedes.ts`) |
-| `GET /api/reservas/equipo?sede=` | Barbers (name + photo) for the "El equipo" section, admins removed. The section falls back to `barbers` in `lib/brand.ts` |
+| `GET /api/reservas/equipo?sede=` | Barbers (name + photo) for the "El equipo" section, admins removed (except `adminsVisibles` in `_lib/sedes.ts`: Sanmil in Argüelles). The section falls back to `barbers` in `lib/brand.ts` |
 | `GET /api/reservas/huecos?sede=&servicio=&fecha=` | Free times of one day. Admin staff are removed |
 | `POST /api/reservas` | Validates and books with an `Idempotency-Key`. Yeasy creates or recognises the customer by mobile and sends the confirmation. `staffId` is always sent (otherwise Yeasy could assign an admin); on 409 the next free barber is tried |
 

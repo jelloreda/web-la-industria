@@ -38,7 +38,7 @@ test.describe('el equipo', () => {
       arguelles: { json: { equipo: [] } },
     })
     const equipo = page.locator('#equipo')
-    await expect(equipo.getByText('Sanmil', { exact: true })).toBeVisible()
+    await expect(equipo.getByText('Sanmil', { exact: true })).toHaveCount(2)
     await expect(equipo.getByText('Cristian', { exact: true })).toBeVisible()
   })
 })
