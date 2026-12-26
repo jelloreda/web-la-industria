@@ -1,6 +1,6 @@
 import { esFechaReservable } from '../_lib/fecha'
 import { errorJson, json, manejarError } from '../_lib/http'
-import { aHuecosPublicos, disponibilidad, empleadosDeSede } from '../_lib/huecos'
+import { aHuecosPublicos, disponibilidad } from '../_lib/huecos'
 import { sedePorId } from '../_lib/sedes'
 import { buscarServicio } from '../_lib/servicios'
 
@@ -19,12 +19,9 @@ export async function GET(request: Request): Promise<Response> {
   if (campos.length || !sede) return errorJson('DATOS_INVALIDOS', 422, campos)
 
   try {
-    const servicio = await buscarServicio(sede.commerceUuid, servicioId)
-    const [disp, empleados] = await Promise.all([
-      disponibilidad(sede.commerceUuid, fecha, servicio),
-      empleadosDeSede(sede.commerceUuid),
-    ])
-    return json(aHuecosPublicos(fecha, disp, empleados, ahora), 200, 'public, s-maxage=5')
+    const { personal } = await buscarServicio(sede, servicioId)
+    const disp = await disponibilidad(sede.commerceUuid, servicioId, fecha)
+    return json(aHuecosPublicos(fecha, disp, personal), 200, 'public, s-maxage=5')
   } catch (e) {
     return manejarError(e)
   }

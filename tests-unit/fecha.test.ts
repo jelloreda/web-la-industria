@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esFechaReservable, fechaMadrid, rangoReservable, semanaIso, sumarDias } from '../api/_lib/fecha'
+import { esFechaReservable, fechaMadrid, rangoReservable, sumarDias } from '../api/_lib/fecha'
 
 describe('fecha', () => {
   it('usa el día de Madrid, no el de UTC', () => {
@@ -27,9 +27,4 @@ describe('fecha', () => {
     expect(esFechaReservable('1/10/2026', ahora)).toBe(false)
   })
 
-  it('calcula la semana ISO como Yeasy', () => {
-    expect(semanaIso('2026-09-29')).toEqual({ week: 40, year: 2026 })
-    expect(semanaIso('2026-10-01')).toEqual({ week: 40, year: 2026 })
-    expect(semanaIso('2027-01-01')).toEqual({ week: 53, year: 2026 })
-  })
 })

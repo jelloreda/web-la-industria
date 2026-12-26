@@ -1,6 +1,7 @@
 import { ErrorReserva } from './errores'
+import type { SedeYeasy } from './sedes'
 import type { ServicioPublico } from './tipos'
-import { yeasy, type YServicio } from './yeasy'
+import { yeasy, type YPersona, type YServicio } from './yeasy'
 
 /** Nombres limpios por UUID de servicio de Yeasy (los mismos en las dos sedes). */
 const NOMBRES: Record<string, string> = {
@@ -53,28 +54,37 @@ export function limpiarNombre(nombre: string): string {
   return s.charAt(0).toLocaleUpperCase('es') + s.slice(1)
 }
 
-export function aServiciosPublicos(lista: YServicio[]): ServicioPublico[] {
-  const ordenados = [...lista].sort((a, b) => a.order - b.order)
-  const separador = ordenados.find(s => /extras/i.test(s.name))
-  return ordenados
-    .filter(s => s.isPublic && !s.isDeleted && (!separador || s.order < separador.order))
+/** El personal administrador no se ofrece en la web. */
+export function esPersonalReservable(p: YPersona): boolean {
+  return !/admin/i.test(p.position ?? '')
+}
+
+export function serviciosVisibles(sede: SedeYeasy, servicios: YServicio[], personal: YPersona[]): ServicioPublico[] {
+  const conBarber = new Set(personal.filter(esPersonalReservable).flatMap(p => p.serviceIds))
+  return [...servicios]
+    .sort((a, b) => a.order - b.order)
+    .filter(s => !sede.soloCategoria || s.category?.trim() === sede.soloCategoria || sede.extras?.includes(s.id))
+    .filter(s => conBarber.has(s.id))
     .map(s => ({
-      id: s.uuid,
-      nombre: NOMBRES[s.uuid] ?? limpiarNombre(s.name),
-      precio: s.price + (s.decimal ?? 0) / 100,
-      desde: DESDE.test(s.name),
-      duracion: s.defaultDuration,
+      id: s.id,
+      nombre: NOMBRES[s.id] ?? limpiarNombre(s.name),
+      precio: s.price.amountCents / 100,
+      desde: Boolean(s.variablePrice) || DESDE.test(s.name),
+      duracion: s.durationMinutes,
     }))
 }
 
-export function serviciosDeSede(commerceUuid: string): Promise<YServicio[]> {
-  return yeasy<YServicio[]>('/services/clientweb', { query: { commerce: commerceUuid } })
+export async function catalogo(sede: SedeYeasy): Promise<{ servicios: ServicioPublico[]; personal: YPersona[] }> {
+  const [lista, personal] = await Promise.all([
+    yeasy<YServicio[]>(`/locations/${sede.commerceUuid}/services`),
+    yeasy<YPersona[]>(`/locations/${sede.commerceUuid}/staff`),
+  ])
+  return { servicios: serviciosVisibles(sede, lista, personal), personal }
 }
 
-export async function buscarServicio(commerceUuid: string, id: string): Promise<YServicio> {
-  const lista = await serviciosDeSede(commerceUuid)
-  const visible = aServiciosPublicos(lista).some(s => s.id === id)
-  const servicio = lista.find(s => s.uuid === id)
-  if (!visible || !servicio) throw new ErrorReserva('DATOS_INVALIDOS', 422, ['servicio'])
-  return servicio
+export async function buscarServicio(sede: SedeYeasy, id: string): Promise<{ servicio: ServicioPublico; personal: YPersona[] }> {
+  const { servicios, personal } = await catalogo(sede)
+  const servicio = servicios.find(s => s.id === id)
+  if (!servicio) throw new ErrorReserva('DATOS_INVALIDOS', 422, ['servicio'])
+  return { servicio, personal }
 }

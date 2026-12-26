@@ -2,37 +2,38 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { crearReserva, validarPeticion } from '../api/_lib/reservas'
 import { POST } from '../api/reservas/index'
 import { fetchFalso, type Manejador } from './helpers/fetch-falso'
-import { AHORA, CARLOS, DISPONIBILIDAD_Y, EMPLEADOS_Y, SERVICIOS_Y, SVC_CORTE, SVC_EXTRA, WUILL } from './helpers/datos'
+import { ADMIN, AHORA, CARLOS, PERSONAL_Y, SERVICIOS_Y, SVC_CORTE, SVC_SANMIL, WUILL } from './helpers/datos'
 
-const CLIENTES = [
-  { uuid: 'c-1', name: 'Luis', lastname: 'Pérez', phone: '+3461-234-5678', isBlocked: false },
-  { uuid: 'c-bloq', name: 'X', phone: '+34699999999', isBlocked: true },
-]
+const nombreDe = (id: string) => PERSONAL_Y.find(p => p.id === id)!.name.trim()
 
-function rutas(extra: Record<string, Manejador> = {}) {
+/** Yeasy de mentira: recuerda cada Idempotency-Key y no deja reservar dos veces al mismo barber. */
+function rutas(extra: Record<string, Manejador> = {}, ocupados: string[] = []) {
+  const porClave = new Map<string, unknown>()
   return fetchFalso({
-    'GET /services/clientweb': () => SERVICIOS_Y,
-    'POST /availability': () => DISPONIBILIDAD_Y,
-    'GET /employee/commerce/.+': () => EMPLEADOS_Y,
-    'POST /availability/employee': () => true,
-    'POST /booking/limit': () => [],
-    'GET /customer/commerceAndCreatedBynewV2/.+': () => CLIENTES,
-    'POST /customer/commerce': () => ({ uuid: 'c-nuevo', name: 'Álvaro', lastname: 'Martín' }),
-    'GET /booking/findBookingsByCommerce/.+': () => [],
-    'POST /booking': () => ({ uuid: 'cita-1' }),
-    'POST /booking/commerce': () => ({ uuid: 'cita-1' }),
-    'POST /push-notification/create-booking': () => ({}),
+    'GET /locations/.+/services': () => SERVICIOS_Y,
+    'GET /locations/.+/staff': () => PERSONAL_Y,
+    'POST /locations/.+/bookings': (_u, cuerpo, headers) => {
+      const previa = porClave.get(headers['Idempotency-Key'])
+      if (previa) return previa
+      const { staffId } = cuerpo as { staffId: string }
+      if (ocupados.includes(staffId)) return new Response('', { status: 409 })
+      ocupados.push(staffId)
+      const cita = { id: 'cita-1', status: 'booked', staffName: nombreDe(staffId) }
+      porClave.set(headers['Idempotency-Key'], cita)
+      return cita
+    },
     ...extra,
   })
 }
+const altas = (l: ReturnType<typeof rutas>) => l.filter(x => x.metodo === 'POST')
 
 const peticion = (cambios: Record<string, unknown> = {}) => ({
-  sede: 'guzman-el-bueno', servicio: SVC_CORTE.uuid, fecha: '2026-10-01', hora: '17:30', barbero: 'any',
+  sede: 'guzman-el-bueno', servicio: SVC_CORTE.id, fecha: '2026-10-01', hora: '17:30', barbero: 'any',
   nombre: 'luis PÉREZ', prefijo: '+34', telefono: '612 345 678', website: '', ...cambios,
 })
 
 beforeEach(() => {
-  vi.stubEnv('YEASY_API_TOKEN', 't')
+  vi.stubEnv('YEASY_API_KEY', 'k')
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'info').mockImplementation(() => {})
 })
@@ -57,90 +58,66 @@ describe('validarPeticion', () => {
 describe('crearReserva', () => {
   const datos = (cambios: Record<string, unknown> = {}) => validarPeticion(peticion(cambios), AHORA) as Exclude<ReturnType<typeof validarPeticion>, 'trampa'>
 
-  it('cliente existente + "cualquiera": revalida y crea la cita con el primer barber libre', async () => {
+  it('barber concreto: envía el alta a la API oficial y devuelve la cita', async () => {
     const llamadas = rutas()
-    const cita = await crearReserva(datos(), AHORA)
-    expect(cita).toEqual({ sede: 'guzman-el-bueno', servicio: 'Corte y degradado a máquina', precio: 16, desde: false, fecha: '2026-10-01', hora: '17:30', duracion: 30, barbero: 'Wuilliams' })
-    expect(llamadas.some(l => l.ruta === '/customer/commerce')).toBe(false)
-    expect(llamadas.find(l => l.ruta === '/availability/employee')!.cuerpo).toMatchObject({ date: '2026-10-01', hour: 17, minute: 30, employee: WUILL })
-    const creada = llamadas.find(l => l.ruta === '/booking' || l.ruta === '/booking/commerce')!
-    expect(creada.cuerpo).toMatchObject({ startsDay: '2026-10-01', startsHour: 17, startsMinute: 30, duration: 30, week: 40, year: 2026, asignedTo: WUILL })
-  })
-
-  it('cliente nuevo: lo crea con el nombre normalizado', async () => {
-    const llamadas = rutas()
-    await crearReserva(datos({ nombre: 'álvaro martín', telefono: '611111111' }), AHORA)
-    expect(llamadas.find(l => l.ruta === '/customer/commerce')!.cuerpo).toMatchObject({ name: 'Álvaro', lastname: 'Martín', phone: '+34611111111' })
-  })
-
-  it('barber concreto', async () => {
-    const llamadas = rutas()
-    const cita = await crearReserva(datos({ barbero: CARLOS }), AHORA)
-    expect(cita.barbero).toBe('Carlos')
-    expect(llamadas.find(l => l.ruta === '/availability/employee')!.cuerpo).toMatchObject({ employee: CARLOS })
-  })
-
-  it('cliente bloqueado → AGENDA_NO_DISPONIBLE (indistinguible) y no se crea nada', async () => {
-    const llamadas = rutas()
-    await expect(crearReserva(datos({ telefono: '699999999' }), AHORA)).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
-    expect(llamadas.some(l => l.metodo === 'POST' && l.ruta.startsWith('/booking'))).toBe(false)
-  })
-
-  it('hora que no está libre, o barber que no está libre a esa hora → HUECO_OCUPADO', async () => {
-    rutas()
-    await expect(crearReserva(datos({ hora: '12:00' }), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
-    await expect(crearReserva(datos({ hora: '20:30', barbero: CARLOS }), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
-  })
-
-  it('Yeasy dice que ya no está libre → HUECO_OCUPADO sin crear cliente', async () => {
-    const llamadas = rutas({ 'POST /availability/employee': () => false })
-    await expect(crearReserva(datos({ telefono: '611111111' }), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
-    expect(llamadas.some(l => l.ruta === '/customer/commerce')).toBe(false)
-  })
-
-  it('solapamiento en /booking/limit → HUECO_OCUPADO', async () => {
-    rutas({ 'POST /booking/limit': () => [{ uuid: 'otra' }] })
-    await expect(crearReserva(datos(), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
-  })
-
-  it('duplicado: si ya tiene esa cita la devuelve sin crear otra ni revalidar', async () => {
-    const llamadas = rutas({
-      'GET /booking/findBookingsByCommerce/.+': () => [{ uuid: 'ya', startsDay: '2026-10-01', startsHour: 17, startsMinute: 30, isDeleted: false, asignedTo: { name: 'Carlos' } }],
+    const cita = await crearReserva(datos({ barbero: CARLOS }))
+    expect(cita).toEqual({ sede: 'guzman-el-bueno', servicio: 'Corte y degradado a máquina', precio: 16, desde: false, fecha: '2026-10-01', hora: '17:30', duracion: 30, barbero: 'Carlos' })
+    expect(altas(llamadas)).toHaveLength(1)
+    expect(altas(llamadas)[0].cuerpo).toEqual({
+      serviceId: SVC_CORTE.id, staffId: CARLOS, date: '2026-10-01', time: '17:30',
+      customer: { name: 'Luis Pérez', phone: '+34612345678' }, note: 'Reserva desde la web',
     })
-    const cita = await crearReserva(datos(), AHORA)
-    expect(cita.barbero).toBe('Carlos')
-    expect(llamadas.some(l => l.ruta === '/availability')).toBe(false)
-    expect(llamadas.some(l => l.metodo === 'POST' && (l.ruta === '/booking' || l.ruta === '/booking/commerce'))).toBe(false)
+    expect(altas(llamadas)[0].headers['Idempotency-Key']).toMatch(/^[0-9a-f]{64}$/)
   })
 
-  it('/booking/limit con respuesta inesperada → HUECO_OCUPADO (falla cerrado)', async () => {
-    rutas({ 'POST /booking/limit': () => ({}) })
-    await expect(crearReserva(datos(), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
+  it('la hora de un dígito se manda como HH:MM', async () => {
+    const llamadas = rutas()
+    await crearReserva(datos({ hora: '9:30' }))
+    expect(altas(llamadas)[0].cuerpo).toMatchObject({ time: '09:30' })
   })
 
-  it('conflicto en /booking/limit con teléfono nuevo no crea el cliente', async () => {
-    const llamadas = rutas({ 'POST /booking/limit': () => [{ uuid: 'otra' }] })
-    await expect(crearReserva(datos({ telefono: '611111111' }), AHORA)).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
-    expect(llamadas.some(l => l.ruta === '/customer/commerce')).toBe(false)
+  it('"cualquiera" nunca pide al administrador y prueba con otro si el primero está ocupado', async () => {
+    for (const ocupado of [WUILL, CARLOS]) {
+      const llamadas = rutas({}, [ocupado])
+      const cita = await crearReserva(datos())
+      expect(cita.barbero).toBe(ocupado === WUILL ? 'Carlos' : 'Wuilliams')
+      expect(altas(llamadas).map(l => (l.cuerpo as { staffId: string }).staffId)).not.toContain(ADMIN)
+    }
   })
 
-  it('una cita previa cancelada no cuenta como duplicado', async () => {
-    const llamadas = rutas({
-      'GET /booking/findBookingsByCommerce/.+': () => [{ uuid: 'ya', startsDay: '2026-10-01', startsHour: 17, startsMinute: 30, isDeleted: false, status: 'Cancelada', asignedTo: { name: 'Carlos' } }],
-    })
-    const cita = await crearReserva(datos(), AHORA)
-    expect(cita.barbero).toBe('Wuilliams')
-    expect(llamadas.some(l => l.metodo === 'POST' && l.ruta === '/booking')).toBe(true)
+  it('todos ocupados → HUECO_OCUPADO', async () => {
+    rutas({}, [WUILL, CARLOS])
+    await expect(crearReserva(datos())).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO', status: 409 })
   })
 
-  it('token caducado al crear la cita → AGENDA_NO_DISPONIBLE', async () => {
-    rutas({ 'POST /booking': () => new Response('', { status: 401 }), 'POST /booking/commerce': () => new Response('', { status: 401 }) })
-    await expect(crearReserva(datos(), AHORA)).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
-  })
-
-  it('no deja reservar un extra', async () => {
+  it('reintento de una reserva ya creada: devuelve la misma cita', async () => {
     rutas()
-    await expect(crearReserva(datos({ servicio: SVC_EXTRA.uuid }), AHORA)).rejects.toMatchObject({ codigo: 'DATOS_INVALIDOS', campos: ['servicio'] })
+    const primera = await crearReserva(datos())
+    await expect(crearReserva(datos())).resolves.toEqual(primera)
+  })
+
+  it('si la clave devuelve una cita cancelada, pide otra con clave nueva', async () => {
+    const claves: string[] = []
+    rutas({ 'POST /locations/.+/bookings': (_u, _c, h) => {
+      claves.push(h['Idempotency-Key'])
+      return { id: 'x', status: claves.length === 1 ? 'cancelled' : 'booked', staffName: 'Carlos' }
+    } })
+    await crearReserva(datos({ barbero: CARLOS }))
+    expect(claves).toHaveLength(2)
+    expect(claves[1]).not.toBe(claves[0])
+  })
+
+  it('un fallo que no es 409 no prueba con otro barber', async () => {
+    const llamadas = rutas({ 'POST /locations/.+/bookings': () => new Response('', { status: 500 }) })
+    await expect(crearReserva(datos())).rejects.toMatchObject({ codigo: 'AGENDA_NO_DISPONIBLE', status: 503 })
+    expect(altas(llamadas)).toHaveLength(1)
+  })
+
+  it('no deja reservar un servicio oculto ni con el administrador', async () => {
+    const llamadas = rutas()
+    await expect(crearReserva(datos({ servicio: SVC_SANMIL.id }))).rejects.toMatchObject({ campos: ['servicio'] })
+    await expect(crearReserva(datos({ barbero: ADMIN }))).rejects.toMatchObject({ codigo: 'HUECO_OCUPADO' })
+    expect(altas(llamadas)).toHaveLength(0)
   })
 })
 
@@ -170,7 +147,7 @@ describe('POST /api/reservas', () => {
   })
 
   it('409 HUECO_OCUPADO se propaga', async () => {
-    rutas({ 'POST /availability/employee': () => false })
+    rutas({}, [WUILL, CARLOS])
     const r = await POST(req(peticion()))
     expect(r.status).toBe(409)
     expect(await r.json()).toEqual({ error: 'HUECO_OCUPADO' })
