@@ -13,8 +13,3 @@ export function nombreValido(normalizado: string): boolean {
     && normalizado.split(' ').length >= 2
     && /^[\p{L}' -]+$/u.test(normalizado)
 }
-
-export function separarNombre(normalizado: string): { name: string; lastname: string } {
-  const [name, ...resto] = normalizado.split(' ')
-  return { name, lastname: resto.join(' ') }
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nombreValido, normalizarNombre, separarNombre } from '../api/_lib/nombres'
+import { nombreValido, normalizarNombre } from '../api/_lib/nombres'
 
 describe('nombres', () => {
   it('pone mayúscula inicial y el resto en minúscula', () => {
@@ -20,7 +20,4 @@ describe('nombres', () => {
     expect(nombreValido("Seán O'neill")).toBe(true)
   })
 
-  it('separa la primera palabra del resto', () => {
-    expect(separarNombre('María José García')).toEqual({ name: 'María', lastname: 'José García' })
-  })
 })

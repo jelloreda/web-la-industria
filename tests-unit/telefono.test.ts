@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aE164, mismoTelefono } from '../api/_lib/telefono'
+import { aE164 } from '../api/_lib/telefono'
 
 describe('telefono', () => {
   it('acepta móviles y fijos españoles y devuelve E.164', () => {
@@ -21,10 +21,4 @@ describe('telefono', () => {
     expect(aE164('+44', '123')).toBeNull()
   })
 
-  it('compara por cifras aunque Yeasy lo guarde con guiones', () => {
-    expect(mismoTelefono('+34612345678', '+3461-234-5678')).toBe(true)
-    expect(mismoTelefono('+34612345678', '+34612345679')).toBe(false)
-    expect(mismoTelefono('+34612345678', null)).toBe(false)
-    expect(mismoTelefono('+34612345678', '')).toBe(false)
-  })
 })

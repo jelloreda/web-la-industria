@@ -14,7 +14,3 @@ export function aE164(prefijo: string, numero: string): string | null {
   const tel = parsePhoneNumberFromString(prefijo + limpio)
   return tel && tel.isValid() ? tel.number : null
 }
-
-export function mismoTelefono(e164: string, deYeasy?: string | null): boolean {
-  return !!deYeasy && soloCifras(deYeasy) === soloCifras(e164)
-}
