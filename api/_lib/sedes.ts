@@ -6,6 +6,8 @@ export interface SedeYeasy {
   /** Si existe, la web solo muestra los servicios de esta categoría de Yeasy y los de `extras`. */
   soloCategoria?: string
   extras?: string[]
+  /** Administradores (por nombre de pila) que sí salen en «El equipo». No afecta a las reservas. */
+  adminsVisibles?: string[]
 }
 
 const SEDES: Record<SedeId, SedeYeasy> = {
@@ -13,6 +15,7 @@ const SEDES: Record<SedeId, SedeYeasy> = {
   arguelles: {
     id: 'arguelles',
     commerceUuid: 'c14b04a8-a151-41e4-b042-0f8c5c678b42',
+    adminsVisibles: ['Sanmil'],
     soloCategoria: 'Servicios para chicos',
     extras: [
       'faad9982-d736-4188-8d45-257cf950063b', // Limpieza facial + corte

@@ -2,10 +2,10 @@ import { esPersonalReservable } from './servicios'
 import type { BarberoPublico, Franja, HuecoPublico, RespuestaHuecos } from './tipos'
 import { yeasy, type YDisponibilidad, type YPersona } from './yeasy'
 
-export function fotoCloudinary(url?: string | null): string | null {
+export function fotoCloudinary(url?: string | null, lado = 200): string | null {
   if (!url) return null
   return url.includes('/image/upload/')
-    ? url.replace('/image/upload/', '/image/upload/c_fill,g_face,w_200,h_200,q_80/')
+    ? url.replace('/image/upload/', `/image/upload/c_fill,g_face,w_${lado},h_${lado},q_80/`)
     : url
 }
 

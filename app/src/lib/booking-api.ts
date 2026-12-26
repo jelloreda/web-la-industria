@@ -1,5 +1,5 @@
 import type {
-  CitaConfirmada, CodigoError, PeticionReserva, RespuestaHuecos, RespuestaServicios,
+  CitaConfirmada, CodigoError, PeticionReserva, RespuestaEquipo, RespuestaHuecos, RespuestaServicios,
 } from '../../../api/_lib/tipos'
 
 export type {
@@ -26,6 +26,8 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  equipo: (sede: string) =>
+    pedir<RespuestaEquipo>(`/api/reservas/equipo?${new URLSearchParams({ sede })}`),
   servicios: (sede: string) =>
     pedir<RespuestaServicios>(`/api/reservas/servicios?${new URLSearchParams({ sede })}`),
   huecos: (sede: string, servicio: string, fecha: string) =>
