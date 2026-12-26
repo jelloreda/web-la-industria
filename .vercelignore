@@ -2,6 +2,7 @@ docs/
 scripts/
 tests/
 tests-unit/
+tests-py/
 .superpowers/
 screenshots/
 playwright-report/
