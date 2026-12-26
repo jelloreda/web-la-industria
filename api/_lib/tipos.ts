@@ -6,6 +6,7 @@ export interface ServicioPublico { id: string; nombre: string; precio: number; d
 export interface BarberoPublico { id: string; nombre: string; foto: string | null }
 export interface HuecoPublico { hora: string; franja: Franja; barberos: string[] }
 
+export interface RespuestaEquipo { equipo: BarberoPublico[] }
 export interface RespuestaServicios { servicios: ServicioPublico[] }
 export interface RespuestaHuecos { fecha: string; barberos: BarberoPublico[]; huecos: HuecoPublico[] }
 

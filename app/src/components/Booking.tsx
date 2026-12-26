@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { useBooking } from './booking/BookingProvider'
-import { ChevronLeft, ChevronRight, MapPin, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import guzman01 from '@/assets/guzman-01.webp'
 import guzman02 from '@/assets/guzman-02.webp'
 import arguelles01 from '@/assets/arguelles-01.webp'
 import arguelles02 from '@/assets/arguelles-02.webp'
 import { cn } from '@/lib/utils'
 import { sinMovimiento } from '@/lib/motion'
-import { LOCATIONS, joinNames, type Location } from '@/lib/brand'
+import { LOCATIONS, type Location } from '@/lib/brand'
 
 const photos: Record<string, string[]> = {
   'guzman-el-bueno': [guzman01, guzman02],
@@ -90,12 +90,6 @@ function LocationCard({ location: l }: { location: Location }) {
           <div className="flex gap-3 items-start">
             <MapPin size={16} strokeWidth={1.5} className="text-arena shrink-0 mt-px" />
             <span className="font-work-sans text-[13px] text-cream">{l.address}</span>
-          </div>
-          <div className="flex gap-3 items-start">
-            <Users size={16} strokeWidth={1.5} className="text-arena shrink-0 mt-px" />
-            <span className="font-work-sans text-xs text-arena">
-              Barbers: <span className="text-cream">{joinNames(l.barbers)}</span>
-            </span>
           </div>
         </div>
 
