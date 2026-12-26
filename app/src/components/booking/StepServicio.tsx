@@ -32,7 +32,7 @@ export function StepServicio({ sedeId, actual, dispatch }: { sedeId: SedeId; act
               >
                 <span className="grow min-w-0 flex flex-col gap-1">
                   <span className="font-work-sans font-medium text-sm leading-snug text-cream">{s.nombre}</span>
-                  <span className="font-work-sans text-[11px] tracking-wide text-arena">{s.duracion} min</span>
+                  <span className="font-work-sans text-[11px] tracking-wide text-cream/75">{s.duracion} min</span>
                 </span>
                 <span className="shrink-0 font-coolvetica text-xl leading-none text-cream">{euros(s.precio, s.desde)}</span>
               </button>

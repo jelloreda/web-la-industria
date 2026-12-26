@@ -8,7 +8,7 @@ import { capitalizar, euros, partesFecha } from './formato'
 import { AvisoError, BotonPrincipal, Cuerpo, Pie, Resumen, TEXTO_ERROR_RESERVA } from './piezas'
 import { limpiarCache } from './useCarga'
 
-const campo = 'h-12 px-3.5 bg-dark2 border font-work-sans text-[15px] text-cream placeholder:text-gray-stone'
+const campo = 'h-12 px-3.5 bg-dark2 border font-work-sans text-[15px] text-cream placeholder:text-arena'
 
 export function StepDatos({ estado, dispatch }: { estado: EstadoReserva; dispatch: (a: Accion) => void }) {
   const sede = LOCATIONS.find(l => l.id === estado.sedeId)!
@@ -66,13 +66,13 @@ export function StepDatos({ estado, dispatch }: { estado: EstadoReserva; dispatc
             ['Hora', `${hueco.hora} · ${servicio.duracion} min`],
             ['Barber', hueco.barberoNombre],
           ]}>
-            <button type="button" onClick={() => dispatch({ tipo: 'irA', paso: 2 })} className="self-end min-h-10 px-4 font-work-sans font-medium text-[10px] uppercase tracking-[0.3em] text-arena hover:text-cream underline underline-offset-4">
+            <button type="button" onClick={() => dispatch({ tipo: 'irA', paso: 2 })} className="self-end min-h-10 px-4 font-work-sans font-medium text-[10px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream underline underline-offset-4">
               Cambiar
             </button>
           </Resumen>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="reserva-nombre" className="font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-arena">Nombre y apellidos</label>
+            <label htmlFor="reserva-nombre" className="font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-cream/75">Nombre y apellidos</label>
             <input
               id="reserva-nombre" type="text" autoComplete="name" placeholder="Nombre Apellido"
               value={estado.nombre} onChange={e => cambiar('nombre', e.target.value)}
@@ -83,7 +83,7 @@ export function StepDatos({ estado, dispatch }: { estado: EstadoReserva; dispatc
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="reserva-telefono" className="font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-arena">Teléfono</label>
+            <label htmlFor="reserva-telefono" className="font-work-sans font-bold text-[9px] uppercase tracking-[0.25em] text-cream/75">Teléfono</label>
             <div className="flex">
               <select
                 aria-label="Prefijo del país" value={estado.prefijo} onChange={e => cambiar('prefijo', e.target.value)}
@@ -110,7 +110,7 @@ export function StepDatos({ estado, dispatch }: { estado: EstadoReserva; dispatc
             value={trampa} onChange={e => setTrampa(e.target.value)} className="hidden"
           />
 
-          <p className="font-work-sans text-[11px] leading-relaxed text-arena">
+          <p className="font-work-sans text-[11px] leading-relaxed text-cream/75">
             Si ya has venido antes, usamos tu ficha. Tu teléfono solo sirve para gestionar la cita.
           </p>
         </div>

@@ -17,7 +17,7 @@ export function Contact() {
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center gap-3 mb-3">
             <span className="block w-0.5 h-4 bg-gray-stone" />
-            <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.45em] text-gray-stone">
+            <span className="font-work-sans font-medium text-[9px] uppercase tracking-[0.45em] text-arena">
               Contacto
             </span>
           </div>
@@ -37,7 +37,7 @@ export function Contact() {
                 onClick={() => setActive(i)}
                 className={cn(
                   'py-4 -mb-px border-b-2 transition-colors',
-                  i === active ? 'border-cream text-cream' : 'border-transparent text-gray-stone hover:text-arena',
+                  i === active ? 'border-cream text-cream' : 'border-transparent text-arena hover:text-cream',
                 )}
               >
                 <span className="font-coolvetica text-lg sm:text-[22px] uppercase leading-none">{l.name}</span>
@@ -59,7 +59,7 @@ export function Contact() {
                     className="font-work-sans text-sm text-cream hover:text-arena transition-colors flex items-center gap-2"
                   >
                     {loc.address}
-                    <ExternalLink size={11} className="text-gray-stone" />
+                    <ExternalLink size={11} className="text-arena" />
                   </a>
                 </div>
               </div>
@@ -71,7 +71,7 @@ export function Contact() {
                   <div className="space-y-1">
                     {loc.hours.map(h => (
                       <div key={h.days} className="flex gap-6">
-                        <span className="font-work-sans text-xs text-gray-stone w-36">{h.days}</span>
+                        <span className="font-work-sans text-xs text-arena w-36">{h.days}</span>
                         <span className="font-work-sans text-xs text-cream">{h.time}</span>
                       </div>
                     ))}
@@ -156,14 +156,14 @@ export function Contact() {
       <footer className="bg-carbon border-t border-white/5 py-10 px-6">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <LogoMark showText={false} iconSize={40} />
-          <p className="font-work-sans text-[8px] uppercase tracking-[0.3em] text-gray-stone/50 text-center">
+          <p className="font-work-sans text-[8px] uppercase tracking-[0.3em] text-cream/75 text-center">
             © 2025 La Industria · Todos los derechos reservados
           </p>
           <a
             href={IG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-work-sans text-[9px] uppercase tracking-[0.3em] text-gray-stone hover:text-cream transition-colors"
+            className="font-work-sans text-[9px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream transition-colors"
           >
             {INSTAGRAM}
           </a>

@@ -28,7 +28,7 @@ export function StepConfirmacion({ estado }: { estado: EstadoReserva }) {
             ['Barber', cita.barbero],
             ['Dirección', sede.shortAddress],
           ]} />
-          <p className="font-work-sans text-xs leading-relaxed text-arena">
+          <p className="font-work-sans text-xs leading-relaxed text-cream/75">
             ¿Necesitas cambiarla o no puedes venir?{' '}
             <a href={sede.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-cream underline underline-offset-[3px]">Escríbenos por WhatsApp</a>
             {' '}y la movemos.
