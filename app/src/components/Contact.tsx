@@ -4,6 +4,7 @@ import { ShimmerButton } from './magicui/shimmer-button'
 import { useBooking } from './booking/BookingProvider'
 import { LogoMark } from './LogoMark'
 import { cn } from '@/lib/utils'
+import { PRIVACY_PATH } from '@/lib/legal'
 import { INSTAGRAM, IG_URL, LOCATIONS } from '@/lib/brand'
 
 export function Contact() {
@@ -159,14 +160,22 @@ export function Contact() {
           <p className="font-work-sans text-[8px] uppercase tracking-[0.3em] text-cream/75 text-center">
             © 2025 La Industria · Todos los derechos reservados
           </p>
-          <a
-            href={IG_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-work-sans text-[9px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream transition-colors"
-          >
-            {INSTAGRAM}
-          </a>
+          <div className="flex items-center gap-6">
+            <a
+              href={PRIVACY_PATH}
+              className="font-work-sans text-[9px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream transition-colors"
+            >
+              Privacidad
+            </a>
+            <a
+              href={IG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-work-sans text-[9px] uppercase tracking-[0.3em] text-cream/75 hover:text-cream transition-colors"
+            >
+              {INSTAGRAM}
+            </a>
+          </div>
         </div>
       </footer>
     </>
