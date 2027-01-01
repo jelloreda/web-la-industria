@@ -34,6 +34,7 @@ vercel dev               # web + /api functions together on :3000 (Vite dev prox
 
 ### Source layout (`app/src/`)
 
+- `components/Privacy.tsx` — Privacy policy at `/privacidad` (rewrite in `vercel.json`, picked by pathname in `main.tsx`). Company data lives in `lib/legal.ts`. Update the page when the booking data flow or its providers change.
 - `App.tsx` — Composes Nav → Hero → Team → Booking → Contact inside `BookingProvider`. There is no Services section: services and prices live inside the booking flow.
 - `components/` — One file per section, plus `magicui/` (Particles, Typewriter, ShimmerButton, BorderBeam, Marquee) and `ui/` (shadcn Card, Button, Sheet)
 - `lib/brand.ts` — Single source of truth for brand data. `LOCATIONS` holds both sedes (Guzmán el Bueno, Argüelles), each with its own Yeasy booking URL, address, phone/WhatsApp, hours, map links and barbers.

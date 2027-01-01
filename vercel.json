@@ -3,6 +3,9 @@
   "outputDirectory": ".",
   "installCommand": "npm install",
   "regions": ["cdg1"],
+  "rewrites": [
+    { "source": "/privacidad", "destination": "/index.html" }
+  ],
   "redirects": [
     { "source": "/api/:path*.ts", "destination": "/", "permanent": false }
   ],

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, ErrorApi } from '@/lib/booking-api'
 import { LOCATIONS } from '@/lib/brand'
+import { PRIVACY_PATH } from '@/lib/legal'
 import { nombreValido, PREFIJOS, telefonoValido } from '@/lib/booking-validation'
 import { cn } from '@/lib/utils'
 import type { Accion, EstadoReserva } from './estado'
@@ -111,7 +112,9 @@ export function StepDatos({ estado, dispatch }: { estado: EstadoReserva; dispatc
           />
 
           <p className="font-work-sans text-[11px] leading-relaxed text-cream/75">
-            Si ya has venido antes, usamos tu ficha. Tu teléfono solo sirve para gestionar la cita.
+            Si ya has venido antes, usamos tu ficha. Tu teléfono solo sirve para gestionar la cita.{' '}
+            {/* En otra pestaña para no perder la reserva a medias. */}
+            <a href={PRIVACY_PATH} target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-cream">Política de privacidad</a>
           </p>
         </div>
       </Cuerpo>
