@@ -53,6 +53,8 @@ Vercel Functions on top of the **official Yeasy API** (`https://api.yeasy.io/ext
 
 Env var (Vercel, Preview + Production): `YEASY_API_KEY`, a key with only the `catalog:read`, `availability:read` and `bookings:write` scopes. Plan limits: 10 requests/s, 100,000/month.
 
+After a booking, `api/_lib/notify.ts` (`notifyBookingConfirmed`) posts it to `BOOKING_NOTIFY_URL` with the secret `BOOKING_NOTIFY_SECRET` (today: n8n, which sends the WhatsApp confirmation; project `openwa`). It runs after the response (`waitUntil`), never throws and does nothing if the variables are missing. Changing provider only changes that function.
+
 The web used Yeasy's internal API until Dec 2026 (TLS fingerprint filtering, a Python `curl_cffi` proxy, an admin token). Don't go back to it. Design: `docs/superpowers/specs/2026-12-26-reserva-api-oficial-design.md`.
 
 ### Styling

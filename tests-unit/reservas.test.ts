@@ -60,7 +60,7 @@ describe('crearReserva', () => {
 
   it('barber concreto: envía el alta a la API oficial y devuelve la cita', async () => {
     const llamadas = rutas()
-    const cita = await crearReserva(datos({ barbero: CARLOS }))
+    const { cita } = await crearReserva(datos({ barbero: CARLOS }))
     expect(cita).toEqual({ sede: 'guzman-el-bueno', servicio: 'Corte y degradado a máquina', precio: 16, desde: false, fecha: '2026-10-01', hora: '17:30', duracion: 30, barbero: 'Carlos' })
     expect(altas(llamadas)).toHaveLength(1)
     expect(altas(llamadas)[0].cuerpo).toEqual({
@@ -79,7 +79,7 @@ describe('crearReserva', () => {
   it('"cualquiera" nunca pide al administrador y prueba con otro si el primero está ocupado', async () => {
     for (const ocupado of [WUILL, CARLOS]) {
       const llamadas = rutas({}, [ocupado])
-      const cita = await crearReserva(datos())
+      const { cita } = await crearReserva(datos())
       expect(cita.barbero).toBe(ocupado === WUILL ? 'Carlos' : 'Wuilliams')
       expect(altas(llamadas).map(l => (l.cuerpo as { staffId: string }).staffId)).not.toContain(ADMIN)
     }
@@ -132,6 +132,27 @@ describe('POST /api/reservas', () => {
     const r = await POST(req(peticion()))
     expect(r.status).toBe(201)
     expect((await r.json()).cita.hora).toBe('17:30')
+  })
+
+  it('notifies the booking once it exists, and a failing notice does not break it', async () => {
+    vi.stubEnv('BOOKING_NOTIFY_URL', 'https://example.test/hook')
+    vi.stubEnv('BOOKING_NOTIFY_SECRET', 's')
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const calls = rutas({ 'POST /hook': () => new Response('', { status: 500 }) })
+    const r = await POST(req(peticion({ barbero: CARLOS })))
+    expect(r.status).toBe(201)
+    expect(calls.find(c => c.ruta === '/hook')?.cuerpo).toEqual({
+      bookingId: 'cita-1', location: 'guzman-el-bueno', date: '2026-10-01', time: '17:30',
+      barber: 'Carlos', name: 'Luis Pérez', phone: '+34612345678',
+    })
+  })
+
+  it('sends no notice when the booking fails', async () => {
+    vi.stubEnv('BOOKING_NOTIFY_URL', 'https://example.test/hook')
+    vi.stubEnv('BOOKING_NOTIFY_SECRET', 's')
+    const calls = rutas({}, [WUILL, CARLOS])
+    await POST(req(peticion()))
+    expect(calls.some(c => c.ruta === '/hook')).toBe(false)
   })
 
   it('campo trampa relleno → 201 sin llamar a Yeasy', async () => {

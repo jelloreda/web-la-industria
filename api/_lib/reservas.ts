@@ -80,16 +80,16 @@ async function altaCita(d: DatosReserva, staffId: string): Promise<YCita> {
   return cita.status === 'cancelled' ? enviar(hash([clave, cita.id])) : cita
 }
 
-export async function crearReserva(d: DatosReserva): Promise<CitaConfirmada> {
+export async function crearReserva(d: DatosReserva): Promise<{ id: string; cita: CitaConfirmada }> {
   const { servicio, personal } = await buscarServicio(d.sede, d.servicioId)
 
   for (const barber of candidatos(d, personal)) {
     try {
       const cita = await altaCita(d, barber.id)
-      return {
+      return { id: cita.id, cita: {
         sede: d.sede.id, servicio: servicio.nombre, precio: servicio.precio, desde: servicio.desde,
         fecha: d.fecha, hora: d.hora, duracion: servicio.duracion, barbero: (cita.staffName ?? barber.name).trim(),
-      }
+      } }
     } catch (e) {
       if (!(e instanceof ErrorReserva && e.codigo === 'HUECO_OCUPADO')) throw e
     }
