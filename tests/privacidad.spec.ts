@@ -25,6 +25,10 @@ test('la política cubre los datos de la reserva', async ({ page }) => {
   for (const texto of ['WhatsApp', 'Yeasy', 'Vercel', '6.1.b', 'Agencia Española de Protección de Datos']) {
     await expect(main).toContainText(texto)
   }
+  for (const dato of ['B22737167', 'B05685532', 'laindustriabarber25@gmail.com']) {
+    await expect(main).toContainText(dato)
+  }
+  await expect(main).not.toContainText('PENDIENTE')
 })
 
 test('el formulario de reserva enlaza a la política sin perder la reserva', async ({ page }) => {

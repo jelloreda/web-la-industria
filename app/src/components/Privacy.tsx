@@ -45,7 +45,7 @@ export function Privacy() {
                 </li>
               ))}
             </ul>
-            <p>Contacto para cualquier cuestión de privacidad: {PRIVACY_EMAIL}.</p>
+            <p>Contacto para cualquier cuestión de privacidad: <a href={`mailto:${PRIVACY_EMAIL}`} className={enlace}>{PRIVACY_EMAIL}</a>.</p>
           </Seccion>
 
           <Seccion titulo="Qué datos tratamos">
@@ -90,7 +90,7 @@ export function Privacy() {
           <Seccion titulo="Tus derechos">
             <p>
               Puedes pedirnos acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a su tratamiento o
-              recibirlos para llevarlos a otro sitio. Escríbenos a {PRIVACY_EMAIL} o por WhatsApp al{' '}
+              recibirlos para llevarlos a otro sitio. Escríbenos a <a href={`mailto:${PRIVACY_EMAIL}`} className={enlace}>{PRIVACY_EMAIL}</a> o por WhatsApp al{' '}
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={enlace}>{phone}</a>, indicando
               qué quieres y el teléfono con el que reservaste. También puedes pedirnos ahí que no te enviemos más
               mensajes por WhatsApp.
